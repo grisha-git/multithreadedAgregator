@@ -1,4 +1,4 @@
-package org.example.uniformModel;
+package org.example.model;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -10,6 +10,7 @@ public class CommonModel {
     private Map<String, Object> data = new HashMap<>();
 
     public CommonModel() {}
+
     public CommonModel(String source, String category, long timestamp, Map<String, Object> data) {
         this.source = source;
         this.category = category;

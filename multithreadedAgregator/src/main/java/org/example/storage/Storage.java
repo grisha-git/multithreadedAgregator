@@ -1,6 +1,6 @@
 package org.example.storage;
 
-import org.example.uniformModel.CommonModel;
+import org.example.model.CommonModel;
 import java.util.List;
 
 public interface Storage {
