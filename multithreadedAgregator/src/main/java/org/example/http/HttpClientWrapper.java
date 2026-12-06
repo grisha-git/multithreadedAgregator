@@ -21,7 +21,7 @@ public class HttpClientWrapper {
                 .build();
     }
 
-    public String get(String url) throws IOException, InterruptedException {
+    public String get(String url) throws IOException {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(url))
                 .header("User-Agent", "JavaDataAggregator/1.0")
@@ -30,12 +30,16 @@ public class HttpClientWrapper {
                 .timeout(Duration.ofSeconds(10))
                 .build();
 
-        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString()); //вторым параметром указывается ожидаемый тип возвращамого значения
-
-        if (response.statusCode() >= 200 && response.statusCode() < 300) {
-            return response.body();
+        try {
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() >= 200 && response.statusCode() < 300) {
+                return response.body();
+            }
+            throw new IOException("HTTP error " + response.statusCode() + " for URL: " + url);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IOException("HTTP request was interrupted for URL: " + url, e);
         }
-        throw new IOException("HTTP error " + response.statusCode() + " for URL: " + url);
     }
 
     public static String buildUrl(String baseUrl, Map<String, String> params) {

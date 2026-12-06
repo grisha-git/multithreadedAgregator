@@ -5,23 +5,16 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.example.http.HttpClientWrapper;
 import org.example.model.CommonModel;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class SpaceflightNewsApi implements ApiSource {
-    private final HttpClientWrapper httpClient;
-    private final ObjectMapper objectMapper;
-    private final String baseUrl;
-    private final Map<String, String> defaultParams;
-
+public class SpaceflightNewsApi extends AbstractApiSource {
     public SpaceflightNewsApi(HttpClientWrapper httpClient, ObjectMapper objectMapper,
                               String baseUrl, Map<String, String> defaultParams) {
-        this.httpClient = httpClient;
-        this.objectMapper = objectMapper;
-        this.baseUrl = baseUrl;
-        this.defaultParams = defaultParams;
+        super(httpClient, objectMapper, baseUrl, defaultParams);
     }
 
     @Override
@@ -30,15 +23,8 @@ public class SpaceflightNewsApi implements ApiSource {
     }
 
     @Override
-    public List<CommonModel> fetchData(Map<String, String> customParams) throws Exception {
-        Map<String, String> finalParams = new HashMap<>(defaultParams);
-        if (customParams != null) {
-            finalParams.putAll(customParams);
-        }
-
-        String fullUrl = HttpClientWrapper.buildUrl(baseUrl, finalParams);
-        String jsonResponse = httpClient.get(fullUrl);
-        JsonNode rootNode = objectMapper.readTree(jsonResponse);
+    public List<CommonModel> fetchData(Map<String, String> customParams) throws IOException {
+        JsonNode rootNode = fetchRootNode(customParams);
         JsonNode resultsArray = rootNode.path("results");
 
         List<CommonModel> records = new ArrayList<>();

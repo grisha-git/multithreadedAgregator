@@ -15,31 +15,31 @@ public class Main {
             ObjectMapper mapper = AppFactory.createObjectMapper();
             AggregatorService aggregatorService = AppFactory.createAggregatorService(mapper);
 
-            String filename = "results." + options.getFormat();
+            String filename = "results." + options.format();
 
-            if (options.isRead()) {
+            if (options.read()) {
                 List<CommonModel> data = aggregatorService.readData(
-                        options.getFormat(),
+                        options.format(),
                         filename,
-                        options.getSourceFilter()
+                        options.sourceFilter()
                 );
                 System.out.println("Прочитано записей: " + data.size());
                 System.out.println(mapper.writeValueAsString(data));
                 return;
             }
 
-            boolean appendMode = options.getMode().equals("append");
+            boolean appendMode = options.mode().equals("append");
             List<CommonModel> fetched = aggregatorService.aggregateAndSave(
-                    options.getApis(),
-                    options.getQueryParams(),
-                    options.getFormat(),
+                    options.apis(),
+                    options.queryParams(),
+                    options.format(),
                     filename,
                     appendMode
             );
 
             System.out.println("Всего собрано записей: " + fetched.size());
             if (!fetched.isEmpty()) {
-                System.out.println("Данные сохранены в " + filename + " (режим: " + options.getMode() + ")");
+                System.out.println("Данные сохранены в " + filename + " (режим: " + options.mode() + ")");
             }
         } catch (IllegalArgumentException e) {
             System.err.println("Ошибка параметров: " + e.getMessage());

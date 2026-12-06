@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.example.model.CommonModel;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,7 +17,7 @@ public class JsonStorage implements Storage {
     }
 
     @Override
-    public void save(List<CommonModel> data, String filename, boolean append) throws Exception {
+    public void save(List<CommonModel> data, String filename, boolean append) throws IOException {
         File file = new File(filename);
         List<CommonModel> finalData = new ArrayList<>();
 
@@ -29,7 +30,7 @@ public class JsonStorage implements Storage {
     }
 
     @Override
-    public List<CommonModel> read(String filename) throws Exception {
+    public List<CommonModel> read(String filename) throws IOException {
         File file = new File(filename);
         if (!file.exists() || file.length() == 0) {
             return new ArrayList<>();

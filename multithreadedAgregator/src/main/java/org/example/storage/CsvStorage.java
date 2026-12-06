@@ -8,11 +8,7 @@ import org.apache.commons.csv.CSVPrinter;
 import org.apache.commons.csv.CSVRecord;
 import org.example.model.CommonModel;
 
-import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.Reader;
-import java.io.Writer;
+import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,7 +22,7 @@ public class CsvStorage implements Storage {
     }
 
     @Override
-    public void save(List<CommonModel> data, String filename, boolean append) throws Exception {
+    public void save(List<CommonModel> data, String filename, boolean append) throws IOException {
         File file = new File(filename);
         boolean fileExists = file.exists() && file.length() > 0;
 
@@ -51,7 +47,7 @@ public class CsvStorage implements Storage {
     }
 
     @Override
-    public List<CommonModel> read(String filename) throws Exception {
+    public List<CommonModel> read(String filename) throws IOException {
         File file = new File(filename);
         if (!file.exists() || file.length() == 0) {
             return new ArrayList<>();

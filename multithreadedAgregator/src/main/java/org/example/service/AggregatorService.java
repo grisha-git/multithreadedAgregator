@@ -4,6 +4,7 @@ import org.example.model.CommonModel;
 import org.example.source.ApiSource;
 import org.example.storage.Storage;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -24,7 +25,7 @@ public class AggregatorService {
                                               Map<String, String> queryParams,
                                               String format,
                                               String filename,
-                                              boolean append) throws Exception {
+                                              boolean append) throws IOException {
         Storage storage = getStorage(format);
         List<CommonModel> allData = new ArrayList<>();
 
@@ -35,7 +36,7 @@ public class AggregatorService {
             }
             try {
                 allData.addAll(source.fetchData(queryParams));
-            } catch (Exception e) {
+            } catch (IOException e) {
                 LOGGER.warning("Failed to fetch data from '" + name + "': " + e.getMessage());
             }
         }
@@ -46,7 +47,7 @@ public class AggregatorService {
         return allData;
     }
 
-    public List<CommonModel> readData(String format, String filename, String sourceFilter) throws Exception {
+    public List<CommonModel> readData(String format, String filename, String sourceFilter) throws IOException {
         Storage storage = getStorage(format);
         List<CommonModel> data = storage.read(filename);
 
