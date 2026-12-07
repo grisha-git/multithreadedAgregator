@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+    <!-- примерник логи спринга -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">  <!-- писать в консоль -->
+        <encoder>
+            <charset>UTF-8</charset>
+            <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- приемник логирование опроса -->
+    <appender name="POLLING_FILE" class="ch.qos.logback.core.FileAppender">  <!-- писать в файл -->
+        <file>logs/polling.log</file>
+        <append>true</append>  <!-- дописывать в конец файла -->
+        <encoder>
+            <charset>UTF-8</charset>
+            <pattern>%d{HH:mm:ss.SSS} %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Именованный логгер для планировщика -->
+    <logger name="POLLING_LOGGER" level="INFO" additivity="false">
+        <appender-ref ref="POLLING_FILE"/>
+        <appender-ref ref="CONSOLE"/>
+    </logger>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+
+</configuration>

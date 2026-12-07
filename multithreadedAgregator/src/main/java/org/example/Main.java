@@ -1,50 +1,13 @@
 package org.example;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import org.example.cli.CLIOptions;
-import org.example.cli.CommandLineParser;
-import org.example.model.CommonModel;
-import org.example.service.AggregatorService;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 
-import java.util.List;
-
+@SpringBootApplication
+@ConfigurationPropertiesScan
 public class Main {
     public static void main(String[] args) {
-        try {
-            CLIOptions options = CommandLineParser.parse(args);
-            ObjectMapper mapper = AppFactory.createObjectMapper();
-            AggregatorService aggregatorService = AppFactory.createAggregatorService(mapper);
-
-            String filename = "results." + options.format();
-
-            if (options.read()) {
-                List<CommonModel> data = aggregatorService.readData(
-                        options.format(),
-                        filename,
-                        options.sourceFilter()
-                );
-                System.out.println("Прочитано записей: " + data.size());
-                System.out.println(mapper.writeValueAsString(data));
-                return;
-            }
-
-            boolean appendMode = options.mode().equals("append");
-            List<CommonModel> fetched = aggregatorService.aggregateAndSave(
-                    options.apis(),
-                    options.queryParams(),
-                    options.format(),
-                    filename,
-                    appendMode
-            );
-
-            System.out.println("Всего собрано записей: " + fetched.size());
-            if (!fetched.isEmpty()) {
-                System.out.println("Данные сохранены в " + filename + " (режим: " + options.mode() + ")");
-            }
-        } catch (IllegalArgumentException e) {
-            System.err.println("Ошибка параметров: " + e.getMessage());
-        } catch (Exception e) {
-            System.err.println("Ошибка выполнения: " + e.getMessage());
-        }
+        SpringApplication.run(Main.class, args);
     }
 }

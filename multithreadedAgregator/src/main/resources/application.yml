@@ -1,0 +1,43 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: multithreaded-aggregator
+
+aggregator: #мои настройки
+  polling:
+    max-concurrent-tasks: 3
+    interval-seconds: 15
+    default-mode: append
+
+  storage:
+    default-format: json
+    file-path: output/results.json
+
+  sources:
+    earthquake:
+      base-url: https://earthquake.usgs.gov/fdsnws/event/1/query
+      param-sets:
+        - format: geojson
+          limit: "5"
+          minmagnitude: "2.5"
+        - format: geojson
+          limit: "5"
+          minmagnitude: "4.5"
+
+    spaceflight:
+      base-url: https://api.spaceflightnewsapi.net/v4/articles/
+      param-sets:
+        - limit: "5"
+          search: spacex
+        - limit: "5"
+          search: nasa
+
+    remotive:
+      base-url: https://remotive.com/api/remote-jobs
+      param-sets:
+        - limit: "5"
+          category: software-dev
+        - limit: "5"
+          category: data
