@@ -5,10 +5,14 @@ import org.example.cli.CLIOptions;
 import org.example.cli.CommandLineParser;
 import org.example.model.CommonModel;
 import org.example.service.AggregatorService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 
 public class Main {
+    private static final Logger logger = LoggerFactory.getLogger(Main.class);
+
     public static void main(String[] args) {
         try {
             CLIOptions options = CommandLineParser.parse(args);
@@ -23,8 +27,8 @@ public class Main {
                         filename,
                         options.sourceFilter()
                 );
-                System.out.println("Прочитано записей: " + data.size());
-                System.out.println(mapper.writeValueAsString(data));
+                logger.info("Прочитано записей: {}", data.size());
+                logger.info("Содержимое файла:\n{}", mapper.writeValueAsString(data));
                 return;
             }
 
@@ -37,14 +41,18 @@ public class Main {
                     appendMode
             );
 
-            System.out.println("Всего собрано записей: " + fetched.size());
+            logger.info("Всего собрано записей: {}", fetched.size());
+
             if (!fetched.isEmpty()) {
-                System.out.println("Данные сохранены в " + filename + " (режим: " + options.mode() + ")");
+                logger.info("Данные сохранены в {} (режим: {})", filename, options.mode());
+            } else {
+                logger.warn("Не удалось собрать данные ни из одного источника.");
             }
+
         } catch (IllegalArgumentException e) {
-            System.err.println("Ошибка параметров: " + e.getMessage());
+            logger.error("Ошибка параметров: {}", e.getMessage());
         } catch (Exception e) {
-            System.err.println("Ошибка выполнения: " + e.getMessage());
+            logger.error("Ошибка выполнения: {}", e.getMessage(), e);
         }
     }
 }
