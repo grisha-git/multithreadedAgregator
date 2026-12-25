@@ -2,18 +2,25 @@ package org.example.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.example.http.HttpClientWrapper;
+import org.example.polling.PollingScheduler;
+import org.example.polling.PollingService;
 import org.example.service.AggregatorService;
+import org.example.service.ResultsService;
 import org.example.source.ApiSource;
 import org.example.source.EarthquakeApi;
 import org.example.source.JobOpeningsApi;
 import org.example.source.SpaceflightNewsApi;
 import org.example.storage.CsvStorage;
 import org.example.storage.JsonStorage;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Scope;
 
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -59,7 +66,30 @@ public class AppConfiguration {
         return new CsvStorage(mapper);
     }
 
-//aggr service координирует опрос источников и работу с хранилищем, вызывает адаптеры, собирает CommonModel, сохраняет в файл и читает обратно с фильтром
+    @Bean
+    ResultsService resultsService(JsonStorage json, CsvStorage csv) {
+        return new ResultsService(Map.of(PollingProperties.Format.JSON, json, PollingProperties.Format.CSV, csv));
+    }
+
+    @Bean
+    @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
+    ScheduledThreadPoolExecutor pollingExecutor(PollingProperties properties) {
+        return new ScheduledThreadPoolExecutor(properties.polling().maxConcurrentTasks(),
+                Thread.ofPlatform().name("polling-", 1).factory());
+    }
+
+    @Bean
+    PollingScheduler pollingScheduler(ObjectProvider<ScheduledThreadPoolExecutor> executors) {
+        return new PollingScheduler(executors::getObject);
+    }
+
+    @Bean
+    PollingService pollingService(PollingProperties properties, AggregatorService aggregator, ResultsService results,
+                                  PollingScheduler scheduler) {
+        return new PollingService(properties, aggregator, results, scheduler);
+    }
+
+//AggregatorService координирует опрос источников и работу с хранилищем, вызывает адаптеры, собирает CommonModel, сохраняет в файл и читает обратно с фильтром
 //строим неизменяемую мапу из имени бина и самого бина
     @Bean
     AggregatorService aggregatorService(List<ApiSource> sources, JsonStorage json, CsvStorage csv,

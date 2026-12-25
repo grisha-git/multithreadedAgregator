@@ -42,4 +42,5 @@ build/
 .idea/
 results.json
 results.csv
+output/
 *.log

@@ -42,7 +42,7 @@ class AppConfigurationTest {
 
     @Test
     void loadsDefaultsAndWiresSourcesAndStorages() {
-        assertThat(properties.polling()).isEqualTo(new PollingProperties.Polling(3, 15, PollingProperties.Mode.APPEND));
+        assertThat(properties.polling()).isEqualTo(new PollingProperties.Polling(3, 120, PollingProperties.Mode.APPEND));
         assertThat(properties.storage()).isEqualTo(new PollingProperties.Storage(
                 PollingProperties.Format.JSON, "output/results.json"));
         assertThat(properties.sources()).containsOnlyKeys("earthquake", "spaceflight", "remotive");

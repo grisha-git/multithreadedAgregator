@@ -25,7 +25,7 @@ public class AggregatorService {
     }
 
     public List<CommonModel> pollOnce(String sourceName, Map<String, String> queryParams) throws IOException {
-        ApiSource source = sources.get(sourceName.toLowerCase(Locale.ROOT));
+        ApiSource source = sources.get(sourceName.toLowerCase(Locale.ROOT));//нейтральная локаль
         if (source == null) {
             throw new IllegalArgumentException("Unknown API: " + sourceName + ". Available: " + sources.keySet());
         }
@@ -59,18 +59,6 @@ public class AggregatorService {
             storage.save(allData, filename, append);
         }
         return allData;
-    }
-
-    public List<CommonModel> readData(String format, String filename, String sourceFilter) throws IOException {
-        Storage storage = getStorage(format);
-        List<CommonModel> data = storage.read(filename);
-
-        if (sourceFilter == null || sourceFilter.isBlank()) {
-            return data;
-        }
-        return data.stream()
-                .filter(item -> sourceFilter.equalsIgnoreCase(item.getSource()))
-                .toList();
     }
 
     private Storage getStorage(String format) {

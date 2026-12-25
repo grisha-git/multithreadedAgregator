@@ -3,6 +3,7 @@ package org.example.config;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import java.net.URI;
+import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -45,6 +46,10 @@ public record PollingProperties(Polling polling, Storage storage, Map<String, So
         public Storage {
             if (defaultFormat == null || filePath == null || filePath.isBlank()) {
                 throw new IllegalArgumentException("storage requires a format and a file path");
+            }
+            Path filename = Path.of(filePath).normalize().getFileName();
+            if (filename == null || filename.toString().isEmpty() || filename.toString().equals("..")) {
+                throw new IllegalArgumentException("storage file path must identify a file");
             }
         }
     }
