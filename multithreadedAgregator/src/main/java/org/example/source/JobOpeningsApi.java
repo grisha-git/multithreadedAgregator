@@ -23,38 +23,32 @@ public class JobOpeningsApi extends AbstractApiSource {
     }
 
     @Override
-    public List<CommonModel> fetchData(Map<String, String> customParams) throws IOException {
-        JsonNode rootNode = fetchRootNode(customParams);
-        JsonNode jobsArray = rootNode.path("jobs");
+    protected List<CommonModel> fetchRecords(Map<String, String> requestParams) throws IOException {
+        JsonNode jobs = fetchArray(requestParams, "jobs");
 
         List<CommonModel> records = new ArrayList<>();
-        if (jobsArray.isArray()) {
-            for (JsonNode jobNode : jobsArray) {
-                Map<String, Object> dataMap = new HashMap<>();
-                dataMap.put("title", jobNode.path("title").asText());
-                dataMap.put("company", jobNode.path("company_name").asText());
-                dataMap.put("category", jobNode.path("category").asText());
-                dataMap.put("job_type", jobNode.path("job_type").asText());
-                dataMap.put("location", jobNode.path("candidate_required_location").asText());
-                dataMap.put("salary", jobNode.path("salary").asText());
-                dataMap.put("publication_date", jobNode.path("publication_date").asText());
+        for (JsonNode job : jobs) {
+            Map<String, Object> dataMap = new HashMap<>();
+            dataMap.put("title", requireText(job, "title"));
+            dataMap.put("company", job.path("company_name").textValue());
+            dataMap.put("category", job.path("category").textValue());
+            dataMap.put("job_type", job.path("job_type").textValue());
+            dataMap.put("location", job.path("candidate_required_location").textValue());
+            dataMap.put("salary", job.path("salary").textValue());
+            dataMap.put("publication_date", job.path("publication_date").textValue());
 
-                List<String> tags = new ArrayList<>();
-                JsonNode tagsNode = jobNode.path("tags");
-                if (tagsNode.isArray()) {
-                    for (JsonNode tag : tagsNode) {
-                        tags.add(tag.asText());
+            List<String> tags = new ArrayList<>();
+            JsonNode tagsNode = job.path("tags");
+            if (tagsNode.isArray()) {
+                for (JsonNode tag : tagsNode) {
+                    if (tag.isTextual() && !tag.textValue().isBlank()) {
+                        tags.add(tag.textValue());
                     }
                 }
-                dataMap.put("tags", tags);
-
-                records.add(new CommonModel(
-                        getSourceName(),
-                        "job",
-                        System.currentTimeMillis(),
-                        dataMap
-                ));
             }
+            dataMap.put("tags", tags);
+
+            records.add(new CommonModel(getSourceName(), "job", System.currentTimeMillis(), dataMap));
         }
         return records;
     }

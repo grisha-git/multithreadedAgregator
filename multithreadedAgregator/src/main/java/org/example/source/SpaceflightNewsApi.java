@@ -23,36 +23,36 @@ public class SpaceflightNewsApi extends AbstractApiSource {
     }
 
     @Override
-    public List<CommonModel> fetchData(Map<String, String> customParams) throws IOException {
-        JsonNode rootNode = fetchRootNode(customParams);
-        JsonNode resultsArray = rootNode.path("results");
+    protected List<CommonModel> fetchRecords(Map<String, String> requestParams) throws IOException {
+        JsonNode articles = fetchArray(requestParams, "results");
 
         List<CommonModel> records = new ArrayList<>();
-        if (resultsArray.isArray()) {
-            for (JsonNode article : resultsArray) {
-                Map<String, Object> dataMap = new HashMap<>();
-                dataMap.put("id", article.path("id").asInt());
-                dataMap.put("title", article.path("title").asText());
-                dataMap.put("news_site", article.path("news_site").asText());
-                dataMap.put("url", article.path("url").asText());
-                dataMap.put("published_at", article.path("published_at").asText());
+        for (JsonNode article : articles) {
+            JsonNode id = article.path("id");
+            if (!id.isIntegralNumber() || !id.canConvertToInt()) {
+                throw invalidResponse("поле 'id' статьи должно быть целым числом");
+            }
 
-                List<String> authors = new ArrayList<>();
-                JsonNode authorsNode = article.path("authors");
-                if (authorsNode.isArray()) {
-                    for (JsonNode author : authorsNode) {
-                        authors.add(author.path("name").asText());
+            Map<String, Object> dataMap = new HashMap<>();
+            dataMap.put("id", id.intValue());
+            dataMap.put("title", requireText(article, "title"));
+            dataMap.put("news_site", article.path("news_site").textValue());
+            dataMap.put("url", article.path("url").textValue());
+            dataMap.put("published_at", article.path("published_at").textValue());
+
+            List<String> authors = new ArrayList<>();
+            JsonNode authorsNode = article.path("authors");
+            if (authorsNode.isArray()) {
+                for (JsonNode author : authorsNode) {
+                    String name = author.path("name").textValue();
+                    if (name != null && !name.isBlank()) {
+                        authors.add(name);
                     }
                 }
-                dataMap.put("authors", authors);
-
-                records.add(new CommonModel(
-                        getSourceName(),
-                        "news",
-                        System.currentTimeMillis(),
-                        dataMap
-                ));
             }
+            dataMap.put("authors", authors);
+
+            records.add(new CommonModel(getSourceName(), "news", System.currentTimeMillis(), dataMap));
         }
         return records;
     }

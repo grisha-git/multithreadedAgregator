@@ -9,6 +9,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 public class HttpClientWrapper {
@@ -21,7 +22,7 @@ public class HttpClientWrapper {
                 .build();
     }
 
-    public String get(String url) throws IOException {
+    public Optional<String> get(String url) throws IOException {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(url))
                 .header("User-Agent", "JavaDataAggregator/1.0")
@@ -32,8 +33,11 @@ public class HttpClientWrapper {
 
         try {
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() == 204) {
+                return Optional.empty();
+            }
             if (response.statusCode() >= 200 && response.statusCode() < 300) {
-                return response.body();
+                return Optional.of(response.body());
             }
             throw new IOException("HTTP error " + response.statusCode() + " for URL: " + url);
         } catch (InterruptedException e) {

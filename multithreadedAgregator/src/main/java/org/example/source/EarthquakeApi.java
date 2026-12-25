@@ -23,39 +23,39 @@ public class EarthquakeApi extends AbstractApiSource {
     }
 
     @Override
-    public List<CommonModel> fetchData(Map<String, String> customParams) throws IOException {
-        JsonNode rootNode = fetchRootNode(customParams);
-        JsonNode featuresArray = rootNode.path("features");
+    protected List<CommonModel> fetchRecords(Map<String, String> requestParams) throws IOException {
+        JsonNode features = fetchArray(requestParams, "features");
 
         List<CommonModel> records = new ArrayList<>();
-        if (featuresArray.isArray()) {
-            for (JsonNode feature : featuresArray) {
-                JsonNode props = feature.path("properties");
-                JsonNode coords = feature.path("geometry").path("coordinates");
+        for (JsonNode feature : features) {
+            JsonNode props = feature.path("properties");
+            if (!props.isObject()) {
+                throw invalidResponse("поле 'properties' должно быть объектом");
+            }
 
-                Map<String, Object> dataMap = new HashMap<>();
-                dataMap.put("id", feature.path("id").asText());
-                dataMap.put("title", props.path("title").asText());
-                dataMap.put("place", props.path("place").asText());
-                dataMap.put("magnitude", props.path("mag").asDouble());
-                dataMap.put("event_time", props.path("time").asLong());
-                dataMap.put("tsunami", props.path("tsunami").asInt()); //флаг угрозы 0 или 1
+            Map<String, Object> dataMap = new HashMap<>();
+            dataMap.put("id", requireText(feature, "id"));
+            dataMap.put("title", props.path("title").textValue());
+            dataMap.put("place", props.path("place").textValue());
 
-                if (coords.isArray() && coords.size() >= 3) {
-                    Map<String, Double> location = new HashMap<>();
-                    location.put("longitude", coords.get(0).asDouble()); //долгота
-                    location.put("latitude", coords.get(1).asDouble()); //широта
-                    location.put("depth_km", coords.get(2).asDouble()); //глубина очага
-                    dataMap.put("coordinates", location);
-                }
+            JsonNode magnitude = props.path("mag");
+            JsonNode time = props.path("time");
+            JsonNode tsunami = props.path("tsunami");
+            dataMap.put("magnitude", magnitude.isNumber() ? magnitude.doubleValue() : null);
+            dataMap.put("event_time", time.isIntegralNumber() && time.canConvertToLong() ? time.longValue() : null);
+            dataMap.put("tsunami", tsunami.isIntegralNumber() && tsunami.canConvertToInt() ? tsunami.intValue() : null);
 
-                records.add(new CommonModel(
-                        getSourceName(),
-                        "earthquake",
-                        System.currentTimeMillis(),
-                        dataMap
+            JsonNode coords = feature.path("geometry").path("coordinates");
+            if (coords.isArray() && coords.size() >= 3
+                    && coords.get(0).isNumber() && coords.get(1).isNumber() && coords.get(2).isNumber()) {
+                dataMap.put("coordinates", Map.of(
+                        "longitude", coords.get(0).doubleValue(),
+                        "latitude", coords.get(1).doubleValue(),
+                        "depth_km", coords.get(2).doubleValue()
                 ));
             }
+
+            records.add(new CommonModel(getSourceName(), "earthquake", System.currentTimeMillis(), dataMap));
         }
         return records;
     }

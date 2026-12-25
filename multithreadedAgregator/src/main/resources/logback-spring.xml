@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
+    <springProperty scope="context" name="pollingLogFile" source="aggregator.polling.log-file"
+                    defaultValue="logs/polling.log"/>
 
     <!-- примерник логи спринга -->
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">  <!-- писать в консоль -->
@@ -11,7 +13,7 @@
 
     <!-- приемник логирование опроса -->
     <appender name="POLLING_FILE" class="ch.qos.logback.core.FileAppender">  <!-- писать в файл -->
-        <file>logs/polling.log</file>
+        <file>${pollingLogFile}</file>
         <append>true</append>  <!-- дописывать в конец файла -->
         <encoder>
             <charset>UTF-8</charset>

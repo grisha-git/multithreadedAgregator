@@ -19,11 +19,9 @@ aggregator: #мои настройки
     earthquake:
       base-url: https://earthquake.usgs.gov/fdsnws/event/1/query
       param-sets:
-        - format: geojson
-          limit: "5"
+        - limit: "5"
           minmagnitude: "2.5"
-        - format: geojson
-          limit: "5"
+        - limit: "5"
           minmagnitude: "4.5"
 
     spaceflight:
